@@ -13,4 +13,6 @@ Received packets may be assigned callback functions based upon the 16-bit progra
 
 The 16-bit program identifier can support the concept of running diverse network topologies atop the same RF link.  The SMac driver offers Carrier Sense-before-Transmit (CSMA/CA) logic along with RTOS queue, semaphore, callback facilities to simplify the development of complex network stacks.
 
+SMac is intended to be imported within a Code Composer Studio or similar project, and it depends on TI's SmartRF Studio for the "smartrf_settings.c" and "smartrf_settings.h" - thus detailed RF settings must be configured using SmartRF Studio and imported into the project first.  While the SMac driver does support modifying RF center frequency and transmit power, Frequency Hopping Spread Spectrum (FHSS) is not automatically supported.  A cleverly written client task may implement a form of FHSS by periodically changing the center frequency but it must also deal with fallout from potential dropped transmissions.  Direct Sequence Spread Spectrum (DSSS) is supported with any SmartRF Studio configuration that uses it (e.g. Long Range Mode, aka LRM, which typically runs at very low bitrates; I have tested a privately-shared "wideband LRM" high speed DSSS mode before which worked fine too).
+
 ### Initialization functions
