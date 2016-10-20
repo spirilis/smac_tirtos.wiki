@@ -20,7 +20,7 @@ SMac is intended to be imported within a Code Composer Studio project (or altern
 ## Protocol frame synopsis
 ![SMac Packet Format](http://spirilis.net/junk/cc1310/smac_pktfmt_diagram2.png)
 
-Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 802.15.4-compatible 64-bit address, the lower 32-bits of this IEEE address is used as the source address for all outbound traffic.  The RX engine supports receiving packets destined for the unit's native address (lower 32-bits of the IEEE), and additionally 1 alternate address is supported (e.g. for base stations or active/passive failover nodes).
+Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 802.15.4-compatible 64-bit address, the lower 32-bits of this IEEE address is used as the source address for all outbound traffic.  This ensures a unique address for every CC13xx chip encountered.  The RX engine supports receiving packets destined for the unit's native address (lower 32-bits of the IEEE), and additionally 1 alternate address is supported (e.g. for base stations or active/passive failover nodes).
 
 32-bit addresses and 16-bit program IDs are encoded in Little-Endian format.  As the RF engine's address match feature is used, this puts the most variable (least significant) bits at the head of the packet, improving the probability of Address Match rejecting packets not destined to us (and minimizing the main CPU's utilization from undesired execution of SMac's internal RF RX callback function).
 
