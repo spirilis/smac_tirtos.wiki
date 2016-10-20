@@ -53,11 +53,11 @@ Note: The payload is not automatically assumed to bear a null termination charac
 * `UInt32 SMac_getAdditionalRxAddress()` - If we have a secondary RX address set, return it, else return 0 if we don't have one set.
 
 ### Radio operation functions
-* `Bool SMac_enableRx(UInt32)` - Activate RX mode, optionally running for only Arg#1 milliseconds; if Arg#1 is 0, RX runs indefinitely.  The RF engine supports timed commands and so the optional timeout is handled natively by the RF engine's Cortex-M0 coprocessor.
+* `Bool SMac_enableRx(UInt32)` - Activate RX mode, optionally running for only Arg#1 milliseconds; if Arg#1 is 0, RX runs indefinitely.  The RF engine supports timed commands and so the optional timeout is handled natively by the RF engine's Cortex-M0 coprocessor.  Returns false if the SMac driver task is holding the RX parameter structure hostage for 50 milliseconds.
 
-* `Bool SMac_disableRx()` - Cancel any currently running RX commands.  This turns off the radio's frequency synthesizer and reduces power consumption.
+* `Bool SMac_disableRx()` - Cancel any currently running RX commands.  This turns off the radio's frequency synthesizer and reduces power consumption.  Returns false if RX parameter structure semaphore pends for 50ms.
 
-* `Bool SMac_setRxAfterTx(UInt32)` - Configure the driver to enable RX mode after TX for up to Arg#1 milliseconds.  This feature is disabled if Arg#1 is 0.
+* `Bool SMac_setRxAfterTx(UInt32)` - Configure the driver to enable RX mode after TX for up to Arg#1 milliseconds.  This feature is disabled if Arg#1 is 0.  Returns false if RX parameter structure semaphore pends for 50ms.
 
 * `Bool SMac_isRxOverflow()` - Check a semaphore which indicates whether the RX buffers have overflowed since the last time this was called.
 
