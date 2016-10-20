@@ -9,7 +9,7 @@ Multiple frames intended for the same destination address are coalesced as best 
 
 The SMac driver task will inform client tasks of the transmission status of each frame using a signal semaphore that may be optionally provided by the client task during its request.  This supports the multitasking nature of the SMac driver.
 
-Received packets may be assigned callback functions based upon the 16-bit program identifier for each frame, but a "catch-all" callback may be registered as well.  Processing received packets only occurs within the context of callback functions executed from within the SMac main driver's RTOS task context.
+Received packets may trigger registered callback functions based upon the 16-bit program identifier for each frame, but a "catch-all" callback may be registered as well.  Processing received packets only occurs within the context of callback functions executed from within the SMac main driver's RTOS task context.
 
 The 16-bit program identifier can support the concept of running diverse network topologies atop the same RF link.  The SMac driver offers Carrier Sense-before-Transmit (CSMA/CA) logic along with RTOS queue, semaphore, callback facilities to simplify the development of complex network stacks.
 
