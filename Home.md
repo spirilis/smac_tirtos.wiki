@@ -13,9 +13,21 @@ Received packets may be assigned callback functions based upon the 16-bit progra
 
 The 16-bit program identifier can support the concept of running diverse network topologies atop the same RF link.  The SMac driver offers Carrier Sense-before-Transmit (CSMA/CA) logic along with RTOS queue, semaphore, callback facilities to simplify the development of complex network stacks.
 
-SMac is intended to be imported within a Code Composer Studio or similar project, and it depends on TI's SmartRF Studio for the "smartrf_settings.c" and "smartrf_settings.h" - thus detailed RF settings must be configured using SmartRF Studio and imported into the project first.  While the SMac driver does support modifying RF center frequency and transmit power, Frequency Hopping Spread Spectrum (FHSS) is not automatically supported.  A cleverly written client task may implement a form of FHSS by periodically changing the center frequency but it must also deal with fallout from potential dropped transmissions.  Direct Sequence Spread Spectrum (DSSS) is supported with any SmartRF Studio configuration that uses it (e.g. Long Range Mode, aka LRM, which typically runs at very low bitrates; I have tested a "wideband LRM" high speed DSSS mode before which worked fine too; this wideband LRM is not publically available via SmartRF studio and was shared with me by a TI employee in private).
+SMac is intended to be imported within a Code Composer Studio or similar project, and it depends on TI's SmartRF Studio for the "smartrf_settings.c" and "smartrf_settings.h" - thus detailed RF settings must be configured using SmartRF Studio and imported into the project first.  While the SMac driver does support modifying RF center frequency and transmit power, Frequency Hopping Spread Spectrum (FHSS) is not automatically supported.  A cleverly written client task may implement a form of FHSS by periodically changing the center frequency but it must also deal with fallout from potential dropped transmissions.  Direct Sequence Spread Spectrum (DSSS) is supported with any SmartRF Studio configuration that uses it (e.g. Long Range Mode, aka LRM, which typically runs at very low bitrates; I have tested a "wideband LRM" high speed DSSS mode before which worked fine too; this wideband LRM is not publically available via SmartRF studio and was shared with me by a TI employee in private).  This is not too surprising as DSSS is handled internally by the RF engine's DSP, and the radio looks like a normal link to the SMac driver.
 
 ## Protocol frame synopsis
 ![SMac Packet Format](http://spirilis.net/junk/cc1310/smac_pktfmt_diagram.png)
 
+Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 802.15.4-compatible 64-bit address, the lower 32-bits of this IEEE address is used as the source address for all outbound traffic.  The RX engine supports receiving packets destined for the unit's native address (lower 32-bits of the IEEE), and additionally 1 alternate address is supported (e.g. for base stations or active/passive failover nodes).
+
 ### Initialization functions
+* SMac_init() - Run this within main() or at the very beginning of your main RTOS task, it initializes multiple data structures.
+
+* SMac_open(UInt32, Int8) - Initialize the driver and start the RTOS main driver task.  Arg#1 (UInt32) is the RF center frequency, Arg#2 (Int8) is the TX power; supported values include -10, 0-12, 14; please note 14 is only supported when "CCFG_FORCE_VDDR_HH=1" is #define'd as a global symbol in the project.
+
+* SMac_close() - Stop the SMac RTOS main driver task, shut down the RF driver.
+
+* Task_Mode SMac_runState() - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
+
+* Bool SMac_registerRx(UInt16, SMac_RxCallback) - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.
+ typedef void(*SMac_RxCallback)(UInt32 srcAddr, UInt16 programID, UInt8 payloadLen, Void *payload);  // Packet callback function type
