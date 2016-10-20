@@ -30,4 +30,4 @@ Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 
 * Task_Mode SMac_runState() - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
 
 * Bool SMac_registerRx(UInt16, SMac_RxCallback) - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.
- typedef void(*SMac_RxCallback)(UInt32 srcAddr, UInt16 programID, UInt8 payloadLen, Void *payload);  // Packet callback function type
+> typedef void(*SMac_RxCallback)(UInt32 srcAddr, UInt16 programID, UInt8 payloadLen, Void *payload);  // Packet callback function type
