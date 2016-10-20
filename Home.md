@@ -27,9 +27,10 @@ Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 
 ### Initialization functions
 * `SMac_init()` - Run this within main() or at the very beginning of your main RTOS task, it initializes multiple data structures.
 
-* `SMac_open(UInt32, Int8)` - Initialize the driver and start the SMac main driver RTOS task.  Arg#1 (UInt32) is the RF center frequency, Arg#2 (Int8) is the TX power; supported values include -10, 0 thru 10, 12, 14; please note 14 is only supported when "**CCFG_FORCE_VDDR_HH=1**" is #define'd as a global symbol in the project, and 12 is only supported when "**CCFG_FORCE_VDDR_HH=0**" is defined.
+* `Bool SMac_open(UInt32, Int8)` - Initialize the driver and start the SMac main driver RTOS task.  Arg#1 (UInt32) is the RF center frequency, Arg#2 (Int8) is the TX power; supported values include -10, 0 thru 10, 12, 14; please note 14 is only supported when "**CCFG_FORCE_VDDR_HH=1**" is #define'd as a global symbol in the project, and 12 is only supported when "**CCFG_FORCE_VDDR_HH=0**" is defined.
+SMac_open will return false if the SMac driver RTOS task does not respond after 2 seconds.
 
-* `SMac_close()` - Stop the SMac RTOS main driver task, shut down the RF driver.
+* `SMac_close()` - Stop the SMac RTOS main driver task, shut down the RF driver.  Returns false if the SMac driver RTOS task does not terminate after 2 seconds.
 
 * `Task_Mode SMac_runState()` - Returns the TI-RTOS Task_Mode of the SMac main driver RTOS task.
 
