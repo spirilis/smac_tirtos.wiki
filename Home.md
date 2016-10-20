@@ -62,7 +62,7 @@ Note: The payload is not automatically assumed to bear a null termination charac
 
 * `Bool SMac_submitTx(Semaphore_Handle, UInt32, UInt16, UInt8, Void *)` - One of the most important functions; Arg#1 can be NULL but if not, it's expected to be a handle to a Semaphore which is posted once this frame has been transmitted.
 Arg#2 is the destination 32-bit address.  Arg#3 is the program ID for this frame, Arg#4 is the payload length, and Arg#5 is a pointer to the payload.
-This function will return false if there are no available TX Queue slots (typically means SMac_requestTx() needs to be run).
+This function will return false if there are no available TX Queue slots (typically means SMac_requestTx() needs to be run) or if one of the parameters is invalid.
 
 * `Bool SMac_pendTxQueue(UInt32)` - Pause a task until either Arg#1 milliseconds have passed (returns false), or the driver's TX Queue becomes empty.
 
