@@ -21,15 +21,15 @@ SMac is intended to be imported within a Code Composer Studio or similar project
 Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 802.15.4-compatible 64-bit address, the lower 32-bits of this IEEE address is used as the source address for all outbound traffic.  The RX engine supports receiving packets destined for the unit's native address (lower 32-bits of the IEEE), and additionally 1 alternate address is supported (e.g. for base stations or active/passive failover nodes).
 
 ### Initialization functions
-* SMac_init() - Run this within main() or at the very beginning of your main RTOS task, it initializes multiple data structures.
+* `**SMac_init**()` - Run this within main() or at the very beginning of your main RTOS task, it initializes multiple data structures.
 
-* SMac_open(UInt32, Int8) - Initialize the driver and start the RTOS main driver task.  Arg#1 (UInt32) is the RF center frequency, Arg#2 (Int8) is the TX power; supported values include -10, 0-12, 14; please note 14 is only supported when "CCFG_FORCE_VDDR_HH=1" is #define'd as a global symbol in the project.
+* `**SMac_open**(_UInt32_, _Int8_)` - Initialize the driver and start the RTOS main driver task.  Arg#1 (UInt32) is the RF center frequency, Arg#2 (Int8) is the TX power; supported values include -10, 0-12, 14; please note 14 is only supported when "**CCFG_FORCE_VDDR_HH=1**" is #define'd as a global symbol in the project.
 
-* SMac_close() - Stop the SMac RTOS main driver task, shut down the RF driver.
+* `**SMac_close**()` - Stop the SMac RTOS main driver task, shut down the RF driver.
 
-* Task_Mode SMac_runState() - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
+* `_Task_Mode_ **SMac_runState**()` - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
 
-* Bool SMac_registerRx(UInt16, SMac_RxCallback) - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.  Bool return value indicates whether registration was successful (usually false only if the driver has run out of available callback slots).  Only one callback may be registered for a particular program ID, so this function might replace a previous callback entry if a previous registration was performed with this same program ID.
+* `_Bool_ **SMac_registerRx**(_UInt16_, _SMac_RxCallback_)` - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.  Bool return value indicates whether registration was successful (usually false only if the driver has run out of available callback slots).  Only one callback may be registered for a particular program ID, so this function might replace a previous callback entry if a previous registration was performed with this same program ID.
 > typedef void(*SMac_RxCallback)(UInt32 srcAddr, UInt16 programID, UInt8 payloadLen, Void *payload);  // Packet callback function type
 
 Note: The payload is not automatically assumed to bear a null termination character ('\0') after its buffer.  The callback is expected to honor the "payloadLen" variable when accessing the payload contents.
