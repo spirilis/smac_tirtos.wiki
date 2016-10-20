@@ -59,19 +59,19 @@ Note: The payload is not automatically assumed to bear a null termination charac
 
 * `Bool SMac_setRxAfterTx(UInt32)` - Configure the driver to enable RX mode after TX for up to Arg#1 milliseconds.  This feature is disabled if Arg#1 is 0.  Returns false if RX parameter structure semaphore pends for 50ms.
 
-* `Bool SMac_isRxOverflow()` - Check a semaphore which indicates whether the RX buffers have overflowed since the last time this was called.
+* `Bool SMac_isRxOverflow()` - Check a semaphore which indicates whether the RX buffers have overflowed since the last time this was called.  This does not block.
 
-* `UInt SMac_getRxQueueFree()` - Check how many RX queue slots are left at the moment.  For debugging.
+* `UInt SMac_getRxQueueFree()` - Check how many RX queue slots are left at the moment.  For debugging.  This does not block.
 
 * `SMac_requestTx()` - Request the driver main task transmit & flush out any pending TX data.  After all TX data has been flushed, if SMac_setRxAfterTx has previously configured a non-0 value, the transceiver enters RX mode for a short time.
 
 * `Bool SMac_submitTx(Semaphore_Handle, UInt32, UInt16, UInt8, Void *)` - One of the most important functions; Arg#1 can be NULL but if not, it's expected to be a handle to a Semaphore which is posted once this frame has been transmitted.
 Arg#2 is the destination 32-bit address.  Arg#3 is the program ID for this frame, Arg#4 is the payload length, and Arg#5 is a pointer to the payload.
-This function will return false if there are no available TX Queue slots (typically means SMac_requestTx() needs to be run) or if one of the parameters is invalid.
+This function will return false if there are no available TX Queue slots (typically means SMac_requestTx() needs to be run) or if one of the parameters is invalid.  This does not block.
 
-Note: SMac_submitTx may be run inside an RX callback function.  If there are no available TX Queue slots, it will return false right away (it won't indefinitely hang the SMac driver task).
+Note: SMac_submitTx may be run inside an RX callback function.  If there are no available TX Queue slots, it will return false right away.
 
-* `Bool SMac_pendTxQueue(UInt32)` - Pause a task until either Arg#1 milliseconds have passed (returns false), or the driver's TX Queue becomes empty.
+* `Bool SMac_pendTxQueue(UInt32)` - Pause a task until either Arg#1 milliseconds have passed (returns false), or the driver's TX Queue becomes empty (returns true).
 
 ## Missing features
 * No provision for showing how many TX queue slots are left
