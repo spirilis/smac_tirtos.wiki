@@ -21,50 +21,50 @@ SMac is intended to be imported within a Code Composer Studio or similar project
 Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 802.15.4-compatible 64-bit address, the lower 32-bits of this IEEE address is used as the source address for all outbound traffic.  The RX engine supports receiving packets destined for the unit's native address (lower 32-bits of the IEEE), and additionally 1 alternate address is supported (e.g. for base stations or active/passive failover nodes).
 
 ### Initialization functions
-* `**SMac_init**()` - Run this within main() or at the very beginning of your main RTOS task, it initializes multiple data structures.
+* `SMac_init()` - Run this within main() or at the very beginning of your main RTOS task, it initializes multiple data structures.
 
-* `**SMac_open**(_UInt32_, _Int8_)` - Initialize the driver and start the RTOS main driver task.  Arg#1 (UInt32) is the RF center frequency, Arg#2 (Int8) is the TX power; supported values include -10, 0-12, 14; please note 14 is only supported when "**CCFG_FORCE_VDDR_HH=1**" is #define'd as a global symbol in the project.
+* `SMac_open(UInt32, Int8)` - Initialize the driver and start the RTOS main driver task.  Arg#1 (UInt32) is the RF center frequency, Arg#2 (Int8) is the TX power; supported values include -10, 0-12, 14; please note 14 is only supported when "**CCFG_FORCE_VDDR_HH=1**" is #define'd as a global symbol in the project.
 
-* `**SMac_close**()` - Stop the SMac RTOS main driver task, shut down the RF driver.
+* `SMac_close()` - Stop the SMac RTOS main driver task, shut down the RF driver.
 
-* `_Task_Mode_ **SMac_runState**()` - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
+* `Task_Mode SMac_runState()` - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
 
-* `_Bool_ **SMac_registerRx**(_UInt16_, _SMac_RxCallback_)` - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.  Bool return value indicates whether registration was successful (usually false only if the driver has run out of available callback slots).  Only one callback may be registered for a particular program ID, so this function might replace a previous callback entry if a previous registration was performed with this same program ID.
+* `Bool SMac_registerRx(UInt16, SMac_RxCallback)` - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.  Bool return value indicates whether registration was successful (usually false only if the driver has run out of available callback slots).  Only one callback may be registered for a particular program ID, so this function might replace a previous callback entry if a previous registration was performed with this same program ID.
 > typedef void(*SMac_RxCallback)(UInt32 srcAddr, UInt16 programID, UInt8 payloadLen, Void *payload);  // Packet callback function type
 
 Note: The payload is not automatically assumed to bear a null termination character ('\0') after its buffer.  The callback is expected to honor the "payloadLen" variable when accessing the payload contents.
 
-* Bool SMac_deregisterRx(UInt16) - Deregister any callbacks registered to the specified program ID.  Returns true if one was found, false if not.
+* `Bool SMac_deregisterRx(UInt16)` - Deregister any callbacks registered to the specified program ID.  Returns true if one was found, false if not.
 
-* Bool SMac_registerAllRx(SMac_RxCallback) - Register the "catch-all" callback function.  See SMac_registerRx() above for details on the function prototype for SMac_RxCallback.
+* `Bool SMac_registerAllRx(SMac_RxCallback)` - Register the "catch-all" callback function.  See SMac_registerRx() above for details on the function prototype for SMac_RxCallback.
 
-* Bool SMac_deregisterAllRx() - Deregister the "catch-all" callback function.
+* `Bool SMac_deregisterAllRx()` - Deregister the "catch-all" callback function.
 
 ### Radio configuration functions
-* UInt32 SMac_getIeeeAddress() - Obtains the lower 32-bits of the chip's IEEE 802.15.4 address.  This is always used as our Source address for outgoing frames and we always listen on this address when RX mode is active.
+* `UInt32 SMac_getIeeeAddress()` - Obtains the lower 32-bits of the chip's IEEE 802.15.4 address.  This is always used as our Source address for outgoing frames and we always listen on this address when RX mode is active.
 
-* SMac_setAdditionalRxAddress(UInt32) - Configure our "alternate" RX address.  Base stations will use this.  Setting this to 0 disables it (so we only listen on the IEEE address).
+* `SMac_setAdditionalRxAddress(UInt32)` - Configure our "alternate" RX address.  Base stations will use this.  Setting this to 0 disables it (so we only listen on the IEEE address).
 
-* UInt32 SMac_getAdditionalRxAddress() - If we have a secondary RX address set, return it, else return 0 if we don't have one set.
+* `UInt32 SMac_getAdditionalRxAddress()` - If we have a secondary RX address set, return it, else return 0 if we don't have one set.
 
 ### Radio operation functions
-* Bool SMac_enableRx(UInt32) - Activate RX mode, optionally running for only Arg#1 milliseconds; if Arg#1 is 0, RX runs indefinitely.  The RF engine supports timed commands and so the optional timeout is handled natively by the RF engine's Cortex-M0 coprocessor.
+* `Bool SMac_enableRx(UInt32)` - Activate RX mode, optionally running for only Arg#1 milliseconds; if Arg#1 is 0, RX runs indefinitely.  The RF engine supports timed commands and so the optional timeout is handled natively by the RF engine's Cortex-M0 coprocessor.
 
-* Bool SMac_disableRx() - Cancel any currently running RX commands.  This turns off the radio's frequency synthesizer and reduces power consumption.
+* `Bool SMac_disableRx()` - Cancel any currently running RX commands.  This turns off the radio's frequency synthesizer and reduces power consumption.
 
-* Bool SMac_setRxAfterTx(UInt32) - Configure the driver to enable RX mode after TX for up to Arg#1 milliseconds.  This feature is disabled if Arg#1 is 0.
+* `Bool SMac_setRxAfterTx(UInt32)` - Configure the driver to enable RX mode after TX for up to Arg#1 milliseconds.  This feature is disabled if Arg#1 is 0.
 
-* Bool SMac_isRxOverflow() - Check a semaphore which indicates whether the RX buffers have overflowed since the last time this was called.
+* `Bool SMac_isRxOverflow()` - Check a semaphore which indicates whether the RX buffers have overflowed since the last time this was called.
 
-* UInt SMac_getRxQueueFree() - Check how many RX queue slots are left at the moment.  For debugging.
+* `UInt SMac_getRxQueueFree()` - Check how many RX queue slots are left at the moment.  For debugging.
 
-* SMac_requestTx() - Request the driver main task transmit & flush out any pending TX data.  After all TX data has been flushed, if SMac_setRxAfterTx has previously configured a non-0 value, the transceiver enters RX mode for a short time.
+* `SMac_requestTx()` - Request the driver main task transmit & flush out any pending TX data.  After all TX data has been flushed, if SMac_setRxAfterTx has previously configured a non-0 value, the transceiver enters RX mode for a short time.
 
-* Bool SMac_submitTx(Semaphore_Handle, UInt32, UInt16, UInt8, Void *) - One of the most important functions; Arg#1 can be NULL but if not, it's expected to be a handle to a Semaphore which is posted once this frame has been transmitted.
+* `Bool SMac_submitTx(Semaphore_Handle, UInt32, UInt16, UInt8, Void *)` - One of the most important functions; Arg#1 can be NULL but if not, it's expected to be a handle to a Semaphore which is posted once this frame has been transmitted.
 Arg#2 is the destination 32-bit address.  Arg#3 is the program ID for this frame, Arg#4 is the payload length, and Arg#5 is a pointer to the payload.
 This function will return false if there are no available TX Queue slots (typically means SMac_requestTx() needs to be run).
 
-* Bool SMac_pendTxQueue(UInt32) - Pause a task until either Arg#1 milliseconds have passed (returns false), or the driver's TX Queue becomes empty.
+* `Bool SMac_pendTxQueue(UInt32)` - Pause a task until either Arg#1 milliseconds have passed (returns false), or the driver's TX Queue becomes empty.
 
 ## Missing features
 * No provision for showing how many TX queue slots are left
