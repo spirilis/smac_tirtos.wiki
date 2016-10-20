@@ -31,7 +31,7 @@ Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 
 
 * `SMac_close()` - Stop the SMac RTOS main driver task, shut down the RF driver.
 
-* `Task_Mode SMac_runState()` - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
+* `Task_Mode SMac_runState()` - Returns the TI-RTOS Task_Mode of the SMac main driver RTOS task.
 
 * `Bool SMac_registerRx(UInt16, SMac_RxCallback)` - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.  Bool return value indicates whether registration was successful (usually false only if the driver has run out of available callback slots).  Only one callback may be registered for a particular program ID, so this function might replace a previous callback entry if a previous registration was performed with this same program ID.
 > typedef void(*SMac_RxCallback)(UInt32 srcAddr, UInt16 programID, UInt8 payloadLen, Void *payload);  // Packet callback function type
