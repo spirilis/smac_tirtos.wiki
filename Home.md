@@ -29,7 +29,29 @@ Addressing in SMac is 32-bits; since the CC13xx chips include a ROM-burned IEEE 
 
 * Task_Mode SMac_runState() - Returns the TI-RTOS Task_Mode of the SMac RTOS main driver task
 
-* Bool SMac_registerRx(UInt16, SMac_RxCallback) - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.
+* Bool SMac_registerRx(UInt16, SMac_RxCallback) - Register a callback function (Arg#2) to fire from the RTOS driver main task whenever a frame bearing the specified 16-bit program ID (Arg#1) is received.  Bool return value indicates whether registration was successful (usually false only if the driver has run out of available callback slots).  Only one callback may be registered for a particular program ID, so this function might replace a previous callback entry if a previous registration was performed with this same program ID.
 > typedef void(*SMac_RxCallback)(UInt32 srcAddr, UInt16 programID, UInt8 payloadLen, Void *payload);  // Packet callback function type
 
 Note: The payload is not automatically assumed to bear a null termination character ('\0') after its buffer.  The callback is expected to honor the "payloadLen" variable when accessing the payload contents.
+
+* Bool SMac_deregisterRx(UInt16) - Deregister any callbacks registered to the specified program ID.  Returns true if one was found, false if not.
+
+* Bool SMac_registerAllRx(SMac_RxCallback) - Register the "catch-all" callback function.  See SMac_registerRx() above for details on the function prototype for SMac_RxCallback.
+
+* Bool SMac_deregisterAllRx() - Deregister the "catch-all" callback function.
+
+### Radio configuration functions
+* UInt32 SMac_getIeeeAddress() - Obtains the lower 32-bits of the chip's IEEE 802.15.4 address.  This is always used as our Source address for outgoing frames and we always listen on this address when RX mode is active.
+
+* SMac_setAdditionalRxAddress(UInt32) - Configure our "alternate" RX address.  Base stations will use this.  Setting this to 0 disables it (so we only listen on the IEEE address).
+
+* UInt32 SMac_getAdditionalRxAddress() - If we have a secondary RX address set, return it, else return 0 if we don't have one set.
+
+### Radio operation functions
+* Bool SMac_enableRx(UInt32) - Activate RX mode, optionally running for only Arg#1 milliseconds; if Arg#1 is 0, RX runs indefinitely.  The RF engine supports timed commands and so the optional timeout is handled natively by the RF engine's Cortex-M0 coprocessor.
+
+* Bool SMac_disableRx() - Cancel any currently running RX commands.  This turns off the radio's frequency synthesizer and reduces power consumption.
+
+* Bool SMac_setRxAfterTx(UInt32) - Configure the driver to enable RX mode after TX for up to Arg#1 milliseconds.  This feature is disabled if Arg#1 is 0.
+
+* Bool SMac_isRxOverflow() - Check a semaphore which indicates whether the RX buffers have overflowed since the last time this was called.
