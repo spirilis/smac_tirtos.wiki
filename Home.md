@@ -64,6 +64,8 @@ Note: The payload is not automatically assumed to bear a null termination charac
 Arg#2 is the destination 32-bit address.  Arg#3 is the program ID for this frame, Arg#4 is the payload length, and Arg#5 is a pointer to the payload.
 This function will return false if there are no available TX Queue slots (typically means SMac_requestTx() needs to be run) or if one of the parameters is invalid.
 
+Note: SMac_submitTx may be run inside an RX callback function.  If there are no available TX Queue slots, it will return false right away (it won't indefinitely hang the SMac driver task).
+
 * `Bool SMac_pendTxQueue(UInt32)` - Pause a task until either Arg#1 milliseconds have passed (returns false), or the driver's TX Queue becomes empty.
 
 ## Missing features
